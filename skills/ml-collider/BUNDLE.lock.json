@@ -1,0 +1,109 @@
+{
+  "version": 2,
+  "entries": [
+    {
+      "path": "LICENSE",
+      "sha256": "5de6045fba89ffeed5a805b2204864662f0f7670d6f7624e559e2f697cc34fbf"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "1e744a52929ae5572e4f3a97c9a6387362ad7b9fd22caf3b36c4a454d6d30c7f"
+    },
+    {
+      "path": "agents/openai.yaml",
+      "sha256": "d57f626736576bde3d6bc78a9ec34ccc64f9edc962ca28331553a9e8af29a8a2"
+    },
+    {
+      "path": "assets/TEMPLATE.yaml",
+      "sha256": "3b76819d8f1cb390c87dd5d693e03d39e9e96edfcfcb4221f5d99d55665cb421"
+    },
+    {
+      "path": "references/intake_contract.md",
+      "sha256": "982c68b8cfe64c051f42e10b8010ed67e635ab88c1947da9120dbe5ee7d55f07"
+    },
+    {
+      "path": "references/linear_model_theory.md",
+      "sha256": "f73fe69d21028da838e489920bae09aba971dd618c7bc67054dca2ddfe7fd253"
+    },
+    {
+      "path": "references/mg5_intake.md",
+      "sha256": "e32c784e53ae1d08ff6e73b9a1e8dd14d101ab2b59c72e8c3a181fd150d270d1"
+    },
+    {
+      "path": "references/prompts.md",
+      "sha256": "79288d8e6a79c71ea4e571252bcffee904202d88028324d424d984bd113b78c7"
+    },
+    {
+      "path": "references/reproducibility.md",
+      "sha256": "a2d710d097491bacc3a8e52c130dfd521185ea78a67c3f104eff1d4eae8e8008"
+    },
+    {
+      "path": "references/studies.md",
+      "sha256": "0428f27f024d5489b41a730ec30d770f853c42cbd540f07e7bc6e9b5c94c34a1"
+    },
+    {
+      "path": "requirements-optional.txt",
+      "sha256": "cf4fcde92dbc74262e117c6e78d372ba0699808dea9152d7c8b06401afcd7e5e"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "d1715179b7586d8e7af220611e73168576114824246458c56d767beeec755cc7"
+    },
+    {
+      "path": "scripts/_paths.py",
+      "sha256": "8c5eda46b4f753bcc69a4d2047de590bd651fe1461792430836dea9231fb873b"
+    },
+    {
+      "path": "scripts/build_notebook.py",
+      "sha256": "25e9271c7a9cf152f1cd8808f5b3f572b148e0dd67b2880595111da8f0c19f30"
+    },
+    {
+      "path": "scripts/check_environment.py",
+      "sha256": "df9d03b87dcc6e98f807b38f96f3b1a52d1a3b5c17ae6ecdbf8fb3eb4629ac7e"
+    },
+    {
+      "path": "scripts/crossx.py",
+      "sha256": "8274801c855c4365828a68e0a9976e4c091035624a622c0d87ee02fb2480d60a"
+    },
+    {
+      "path": "scripts/demo.py",
+      "sha256": "e4d49bb10eb2393ec0fed2de3a32dfe582f70dc8b94c955afc03b8ee201c7ab8"
+    },
+    {
+      "path": "scripts/event_features.py",
+      "sha256": "e9b3f019b73c9a829de476eb30752830d9759e5f55a0b741ae11503b7b592f79"
+    },
+    {
+      "path": "scripts/install.py",
+      "sha256": "dcd5505ada64f3b95786f017deffe9e65a93d67eef1f126f9e5f4a6a8b752549"
+    },
+    {
+      "path": "scripts/new_study.py",
+      "sha256": "4800fc7f74bf39c93a6056f8d7e45fbcd657f0771432f7e1a5700183f98c38b4"
+    },
+    {
+      "path": "scripts/prepare_inputs.py",
+      "sha256": "8eb96d26b13cee99a572c6dae0dfdf2bbdf7f72216600ff215ed3ae7d684ef70"
+    },
+    {
+      "path": "scripts/reproduce.py",
+      "sha256": "5822b304063a74deda813dad9124e659da025c69f544370e8cfca90a69610927"
+    },
+    {
+      "path": "scripts/reproducibility.py",
+      "sha256": "a2454942cd51202233803d65a950d8880f853a1b36f42d568bdbe400d141fb3c"
+    },
+    {
+      "path": "scripts/run_analysis.py",
+      "sha256": "428b9d04ba18d667c51ee21b1a1b7e0050a0943dfcd08eca39f1726080973417"
+    },
+    {
+      "path": "scripts/skill_bundle.py",
+      "sha256": "4cf1fa288431d243e77518e727e2b28e8ec6df99e01718500fdcc7478e6c183f"
+    },
+    {
+      "path": "scripts/verify_skill.py",
+      "sha256": "401f6d4ed3a16e7b3734c7d3f6ebbe8f2c24656fa5e364e4efdb29a397d0b1a9"
+    }
+  ]
+}

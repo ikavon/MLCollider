@@ -1,0 +1,178 @@
+# Placeholder samples and scan values only. Replace them before review.
+analysis:
+  name: "replace_with_short_study_name"
+  description: "One-sentence purpose of this study"
+  physics_model: "State the model, production, decay, and final state"
+  collision_energy_TeV: null
+  level: "lhco"  # lhe, lhco, delphes_root, csv, or parquet
+
+intake:
+  mode: "standalone"  # standalone or mg5
+  source_root: "inputs/replace_with_study"
+  confirmed_by: "not_confirmed"
+  confirmation_note: "Show the file/role and normalization audit to the user first."
+  confirmation_hashes: {}  # Generic cards only. See run_analysis.py --stage review.
+  confirmations:
+    file_roles_confirmed: false
+    training_settings_confirmed: false
+    normalization_confirmed: false
+    formulas_confirmed: false
+
+scan:
+  parameter: "mass_GeV"
+  points: [1000]
+  x_label: "$M$ [GeV]"
+
+samples:
+  - name: "signal_process"
+    role: "signal"
+    format: "lhco"
+    files:
+      "1000": "inputs/replace_with_study/signal.lhco"
+    cross_section_fb:
+      "1000": null
+    cross_section_stage: null  # before_decay or after_decay
+    cross_section_source: null  # banner/file/paper/table with exact provenance
+    branching_factor: null
+    branching_factor_source: null
+    normalization_factor: 1.0
+
+  - name: "background_process"
+    role: "background"
+    format: "lhco"
+    files: "inputs/replace_with_study/background.lhco"
+    cross_section_fb: null
+    cross_section_stage: null
+    cross_section_source: null
+    branching_factor: null
+    branching_factor_source: null
+    normalization_factor: 1.0
+
+classifiers:
+  default: xgboost
+  list:
+    - name: xgboost
+      enabled: true
+      params:
+        n_estimators: 350
+        max_depth: 3
+        learning_rate: 0.05
+        subsample: 0.8
+        colsample_bytree: 0.9
+        min_child_weight: 2
+        reg_lambda: 1.0
+        scale_pos_weight: 1.0
+        tree_method: "hist"
+    - name: random_forest
+      enabled: true
+      params:
+        n_estimators: 300
+        max_depth: 5
+    - name: adaboost
+      enabled: true
+      params:
+        n_estimators: 200
+        learning_rate: 0.1
+    - name: gradient_boosting
+      enabled: true
+      params:
+        n_estimators: 200
+        max_depth: 3
+        learning_rate: 0.05
+        subsample: 0.8
+    - name: dnn
+      enabled: false
+      params:
+        n_units_1: 128
+        n_units_2: 64
+        learning_rate: 0.001
+        dropout: 0.2
+        epochs: 50
+        batch_size: 64
+    - name: logistic_regression
+      enabled: true
+      params:
+        penalty: "l2"
+        C: 1.0
+        solver: "lbfgs"
+        max_iter: 1000
+
+event_yields:
+  signal_formula_latex: "N_S=\\mathcal{L}\\sum_{i\\in S}\\sigma_i\\,\\epsilon_i\\,B_i"
+  background_formula_latex: "N_B=\\mathcal{L}\\sum_{j\\in B}\\sigma_j\\,\\epsilon_j\\,B_j"
+  notes: "Explain every branching or normalization factor and whether cross sections are before or after decay."
+
+selection:
+  w_tag:
+    enabled: false
+    jet_mass_min_GeV: 65.0
+    jet_mass_max_GeV: 95.0
+    min_candidates: 2
+  feature_cuts: []
+
+split:
+  train_fraction: 0.60
+  validation_fraction: 0.20
+  test_fraction: 0.20
+  random_seed: 42
+  stratify_by: [class]  # Use [class, sample] for multiple processes.
+  group_by: null  # Shared physical-event group column; exclude from features.
+  reuse_saved_split: true
+  cache_dir: null  # Default: <study>/split_cache; input mismatch is an error.
+
+reproducibility:
+  expected_environment: null  # Optional path to a previous environment.json.
+
+bdt:
+  random_seed: 42
+  tree_method: hist
+  early_stopping_rounds: null  # XGBoost only; when enabled, uses validation.
+  n_estimators: 350
+  max_depth: 3
+  learning_rate: 0.05
+  subsample: 0.8
+  colsample_bytree: 0.9
+  min_child_weight: 2
+  reg_lambda: 1.0
+  scale_pos_weight: 1.0
+  n_jobs: 1
+  max_events_per_file: null
+  include_features: null
+  exclude_features: []
+  score_plot_log_y: true
+
+feature_engineering:
+  custom_features: []
+
+cut_optimization:
+  pass_condition: ">"  # Or >=; frozen for validation and test.
+  zero_background_policy: exclude
+  mode: "common"  # common or per_point
+  objective: "minimize_required_luminosity"
+  target_sigma: 5
+  min: 0.05
+  max: 0.99
+  step: 0.01
+
+normalization:
+  cross_section_unit: "fb"
+  luminosity_unit: "ab^-1"
+  events_per_fb_ab: 1000.0
+
+significance:
+  formula: "s_over_sqrt_s_plus_b"  # or s_over_sqrt_b, asimov
+  targets: [3, 5]
+
+plot:
+  kind: "reach"  # reach or cross_section
+  title: "Requested parameter-space result"
+  y_label: "$\\mathcal{L}$ [ab$^{-1}$]"
+  y_scale: "log"
+  y_min: 0.01
+  y_max: 10.0
+  curve_labels:
+    "3": "$3\\sigma$"
+    "5": "$5\\sigma$"
+
+# Optional event-local feature and selection declarations. See studies.md.
+extensions: []

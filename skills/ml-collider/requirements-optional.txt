@@ -1,0 +1,6 @@
+# ROOT input
+uproot>=5
+awkward>=2
+# Tree explanations
+shap>=0.44
+# Install torch separately for the selected platform if enabling DNN.

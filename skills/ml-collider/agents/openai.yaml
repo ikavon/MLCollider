@@ -1,0 +1,6 @@
+interface:
+  display_name: "MLCollider"
+  short_description: "Audit MG5 inputs and build reproducible BDT studies"
+  default_prompt: "Use $ml-collider to audit my MG5 or standalone collider inputs, confirm normalization, and produce an executed Section 1/2/3 notebook."
+policy:
+  allow_implicit_invocation: true
