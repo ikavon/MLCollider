@@ -1,0 +1,153 @@
+<Study Title>
+=============
+
+Process:      <production and decay> -> <reconstructed final state>
+Collider:     <collider>, sqrt(s) = <energy>, <parton|detector>-level <LHE|LHCO|ROOT|CSV|Parquet>, L = <luminosity>
+Observable:   <target quantity, definition, and units, e.g. AUC or the coupling reach at a given significance>
+Scan:         <parameter [unit] = [p1, p2, ...] or single point>
+Model:        <classifier, e.g. XGBoost BDT / Random Forest / PyTorch DNN, and feature set per point>
+
+
+1. Workspace and Confirmed Inputs
+---------------------------------
+Skill:        ml-collider; use its prepare_inputs.py, reproducibility.prepare_splits, and crossx.py
+Paths:        resolve sample folders from <sample root> (or relative to this prompt); keep raw inputs read-only;
+              save all generated files (intake, card, extensions, split cache, feature tables,
+              notebook, run directory, models, plots, CSVs, interpretability outputs, logs) under ./output/
+Intake mode:  <mg5 (LHCO/LHE + paired banners + crossx.html) | standalone (LHE/LHCO/ROOT/CSV/Parquet)>
+
+Signal (class = <0|1>, process ID = 0, K = <value, if used>):
+  Folder:     <signal folder> (<optional generator process>)
+  Files:      <file pattern and N_gen per point, any count overrides, and production crossx.html if used>
+
+Backgrounds (class = <1|0>, N_gen = <count or source>, <file pattern and any associated generator records>):
+  <bkg1-folder>  |  <process>  |  process ID = 1  |  sigma = <value in pb or source>  |  K = <value>
+  <bkg2-folder>  |  <process>  |  process ID = 2  |  sigma = <value in pb or source>  |  K = <value>
+
+Checks before training:
+  - Verify each file and its event count. Check any paired banners and record the SHA-256 hashes.
+  - Note any differences in process names, event counts, or cross sections and identify the sources used.
+
+
+2. Object Reconstruction, Preselection, and Features
+----------------------------------------------------
+Reconstruction:
+  - <input parser order, MET requirement, and exact 4-vector class/constructor, e.g. skhep.math.vectors.LorentzVector.setptetaphim>
+  - <object definitions: b-tag rule, light jets, photons/leptons, isolation, overlap removal>
+  - <sorting rule and exact-tie handling, e.g. stable-sort by constructed pT descending, keeping file order on ties>
+
+Preselection:
+  - <selection order and treatment of events in which the leading object fails a cut>
+  - Require: <multiplicities, pT and |eta| thresholds, >= vs >, invariant-mass or MET cuts>
+  - Vetoes:  <lepton/tau vetoes, DeltaR cuts, tagging requirements, or none>
+
+Feature formulas:
+  <var1> = <explicit formula, e.g. deta(X, Y) = eta_X - eta_Y (unwrapped)>
+  <var2> = <explicit formula, e.g. dphi(X, Y) = wrap(phi_X - phi_Y) in [-pi, pi]>
+  <var3> = <explicit formula, e.g. dr(X, Y) = sqrt(deta^2 + dphi^2)>
+  <var4> = <explicit formula, e.g. the invariant mass of a specified set of objects>
+
+Additional feature formulas (optional; omit if using a single feature set):
+  <var5> = <explicit formula for each additional comparison feature>
+
+Feature sets (exact order; exclude labels, weights, process codes, and IDs from X):
+  Primary (<N>): <f1, f2, f3, ...>
+  Comparison (+<M>, optional): <g1, g2, ...>
+
+Storage and precision:
+  - <data types of X and y, array layout, and file format or CSV read/write options if applicable>
+  - <treatment of missing or zero values and choice of feature set for the reported results>
+
+
+3. Splitting and Classifier Settings
+------------------------------------
+Split:
+  - Implementation: call ml-collider reproducibility.prepare_splits post-preselection, shared across models
+  - Strategy:       <split strategy, e.g. separate_signal_background>, <train/val/test fractions>, random_seed = <seed>
+  - Signal:         <unstratified or stratification/group key>
+  - Background:     <concatenation order and stratification column, if used>
+  - Assembly:       <pre-concatenation index order, e.g. train_test_split return order without sorting; concatenation order; train/val shuffle method; test order>
+
+Classifier (<unweighted|weighted> <CPU|GPU> <XGBoost|RandomForest|PyTorch DNN|other>; include applicable fields):
+  - Parameters:     <hyperparameters or validation-only search grid; omit if covered below>
+  - Architecture:   <for neural networks: layer sequence, activations, dropout, loss>
+  - Preprocessing:  <none | train-only scaler/transform applied to val/test and saved>
+  - Training:       <optimizer, epochs, early stopping, checkpoint reload rule, or none>
+  - Score & AUC:    <signal score definition, output column, numerical precision, and positive class for AUC>
+  - Environment:    <seeds, thread limits, device, required package versions, and model metadata to save>
+                    Record the versions, device, and thread counts used in the run.
+
+
+4. Normalization, Significance, and Cut Optimization
+----------------------------------------------------
+Cross sections (omit Section 4 for classification-only studies):
+  - Signal:     <source (banner / crossx.html / given), stage (before_decay | after_decay),
+                 rounding rule, BR convention, generation coupling/scale parameters>
+  - Background: <source and K-factor for each process, with a banner and crossx.html comparison if available>
+  - Constants:  <luminosity L in pb^-1, reference coupling/BR if applicable>
+
+Yield formulas:
+  N_S = <explicit signal yield formula in L, sigma, BR, efficiencies, and coupling>
+  N_B = <explicit background sum over processes k with K_k, preselection and classifier efficiencies>
+
+Significance:
+  - Formula: <asimov | s_over_sqrt_b | s_over_sqrt_s_plus_b> (give any approximation used at small S/B)
+  - Solver:  <target Z, bracketing, stopping criterion, and treatment of undefined results or B <= 0>
+
+Cut optimization (validation only; freeze before test):
+  - Rule:         <score > cut | score >= cut>, <per_point | common>, <tie-breaking rule>,
+                  <treatment of zero background in validation and reporting of undefined test results>
+  - Analysis cut: <objective, target significance, scan range, and step size>
+  - Plot cut:     <optional: objective, reference point, and scan grid if the figure uses a separate cut>
+
+
+5. Figures, Interpretability, and Deliverables
+----------------------------------------------
+Score plots:
+  - Scope:       <test set only; list parameter points or all>
+  - Outputs:     PNG (<width x height in, dpi>), PDF, and histogram CSV
+  - File stem:   <naming pattern, e.g. {classifier}score-{point}-{study}>
+  - Binning:     <bin edges, event weights, normalization per class, and integral check>
+  - Axes:        <x range, linear/log y range, major/minor ticks, tick direction>
+  - Grid & cut:  <grid spacing and style, cut value and line style>
+  - Curves:      <signal/background colors, step linewidth/alpha, endpoint closing rule>
+  - Typography:  <font family and size; exact x-axis label "{classifier} score" (never "signal score"), y-axis label, required title format>
+  - Legend:      <entries "sig" / "bkg" only (never "Signal" / "Background"), handle style (hollow rectangular step-patch or line), framed box (frameon = True, never frameon = False), and position per point; do NOT add any N_sig / N_bkg or event-count text box>
+
+Result / reach curve (omit if classification only):
+  - <y vs x, linear/log axes, axis ranges, NaN break / no interpolation rule>
+  - Outputs: PNG, PDF, and CSV
+
+Interpretability (optional, post-hoc):
+  - Method:  <TreeSHAP | DeepExplainer | permutation importance> on <full test set | subsample + seed>
+  - Checks:  <additivity tolerance, class-index verification, tie-breaking rule>
+  - Outputs: <importance tables, plots, background/sample membership, hashes>
+
+Summary CSV columns:
+  - <summary>.csv (<number format, e.g. %.8g>):
+    <col1,col2,col3,...>
+  - <summary>_full_precision.csv: same columns written directly from float64 values at <full precision, e.g. %.17g>
+
+Deliverables under ./output/:
+  - Executed three-section notebook with the sample inventory, sources, cutflow, features, splits,
+    classifier settings and diagnostics, summary table, and figures. Where applicable, include
+    the normalization inputs, cut scans, frozen cuts, and yields by process.
+  - Analysis card, models/checkpoints/preprocessors, predictions, ROC curves, split_audit.json,
+    split/env/code hashes, summary CSVs, figures and histogram CSVs, optional interpretability results, and logs
+
+
+6. Review and Execution
+-----------------------
+Confirmation:
+  - <State which inputs, overrides, features, model settings, cross sections, and formulas are confirmed,
+     or list open items to resolve before training.>
+
+Execution:
+  - Run ml-collider prepare_inputs.py --mode <mg5 | standalone> --input <sample root> --name <study name> into ./output/.
+  - Check the event counts and, where applicable, the normalization inputs and units.
+  - Test study-local extensions on synthetic events, including boundary-cut and exact-tie cases.
+  - Execute the full notebook and run verify_skill.py.
+
+Final report:
+  - File paths, preselection cutflow, split_audit.json matrix hashes, artifact hashes, software versions,
+    thread counts, model settings, results at each point, and limitations.
